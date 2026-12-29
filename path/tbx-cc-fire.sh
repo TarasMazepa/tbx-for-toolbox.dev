@@ -20,8 +20,10 @@ set -euo pipefail
 # Authentication resolution order:
 #   1. Env vars: CLAUDE_CODE_ROUTINE_URL and CLAUDE_CODE_ROUTINE_TOKEN
 #   2. Config file override: CLAUDE_CODE_ROUTINE_FILE (if set)
-#   3. Default local config: $HOME/.claude-code-routine.json
-#      Format: {"url": "https://api.anthropic.com/...", "token": "sk-ant-..."}
+#   3. Default local config: $HOME/.env/claude-code-routine.env
+#      Format, sourced by the shell:
+#        CLAUDE_CODE_ROUTINE_URL=https://api.anthropic.com/...
+#        CLAUDE_CODE_ROUTINE_TOKEN=sk-ant-...
 #
 # Setup (getting URL and token):
 #   1. Open https://claude.ai/code/routines and press "New task".
@@ -82,8 +84,8 @@ Options:
 
 Auth Resolution Order:
   1. Env vars: CLAUDE_CODE_ROUTINE_URL and CLAUDE_CODE_ROUTINE_TOKEN
-  2. File override: CLAUDE_CODE_ROUTINE_FILE (JSON with "url" and "token")
-  3. Default file: $HOME/.claude-code-routine.json
+  2. File override: CLAUDE_CODE_ROUTINE_FILE (the two variables as NAME=value lines)
+  3. Default file: $HOME/.env/claude-code-routine.env
 
 Example Output:
   HTTP 200
@@ -144,20 +146,13 @@ fi
 
 routine_url="${CLAUDE_CODE_ROUTINE_URL:-}"
 routine_token="${CLAUDE_CODE_ROUTINE_TOKEN:-}"
-config_file="${CLAUDE_CODE_ROUTINE_FILE:-$HOME/.claude-code-routine.json}"
+config_file="${CLAUDE_CODE_ROUTINE_FILE:-$HOME/.env/claude-code-routine.env}"
 
 if { [ -z "$routine_url" ] || [ -z "$routine_token" ]; } && [ -f "$config_file" ]; then
-  if command -v jq >/dev/null 2>&1; then
-    [ -z "$routine_url" ] && routine_url="$(jq -r '.url // empty' "$config_file")"
-    [ -z "$routine_token" ] && routine_token="$(jq -r '.token // empty' "$config_file")"
-  elif command -v python3 >/dev/null 2>&1; then
-    if [ -z "$routine_url" ]; then
-      routine_url="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("url",""))' "$config_file")"
-    fi
-    if [ -z "$routine_token" ]; then
-      routine_token="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("token",""))' "$config_file")"
-    fi
-  fi
+  # shellcheck disable=SC1090
+  . "$config_file"
+  routine_url="${routine_url:-${CLAUDE_CODE_ROUTINE_URL:-}}"
+  routine_token="${routine_token:-${CLAUDE_CODE_ROUTINE_TOKEN:-}}"
 fi
 
 if [ -z "$routine_url" ] || [ -z "$routine_token" ]; then
