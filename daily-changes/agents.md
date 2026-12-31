@@ -1,10 +1,10 @@
-# Daily Changes & Discord Summary Agent Guide
+# Daily Changes & Summary Agent Guide
 
-Instructions for AI agents when asked to produce a daily summary, daily changes report, or Discord dev update.
+Instructions for AI agents when asked to produce a daily summary, daily changes report, or dev update.
 
 ## Workflow Execution Steps
 
-When the user asks for a daily summary (e.g. *"give me a daily summary"*, *"summarize today's changes"*, *"prepare discord update"*):
+When the user asks for a daily summary (e.g. *"give me a daily summary"*, *"summarize today's changes"*, *"prepare a dev update"*):
 
 ### 1. Run the Changes Collector Script
 Run `path/tbx-daily-changes.sh` from the repository root (or `../path/tbx-daily-changes.sh` if currently inside `daily-changes/`):
@@ -27,7 +27,7 @@ Read the generated diff file:
 
 ### 3. Analyze and Summarize (Primary Style: Categorized Highlights)
 
-The standard and preferred Discord format groups changes by **impact category** across all repositories:
+The standard and preferred format groups changes by **impact category** across all repositories:
 
 #### Header Pattern
 ```markdown
@@ -53,11 +53,11 @@ Include only the categories that have changes for that day:
 - **High signal**: Keep bullets punchy, clear, and focused on value and impact.
 
 ### 4. Format & Length
-- Keep the summary under Discord's 2,000 character limit (aim for 800–1,600 characters).
+- Keep the summary short: aim for 800–1,600 characters.
 - Separate categories with a single blank line.
 
 ### 5. Save Summary & Copy to Clipboard
-Write the Discord summary to `<output-dir>/daily-summary-<date>.md`.
+Write the summary to `<output-dir>/daily-summary-<date>.md`.
 Then copy it to the clipboard:
 
 **macOS:**
@@ -75,8 +75,8 @@ fi
 ```
 
 ### 6. Present Response to User
-- Display the generated Discord summary in your response.
-- Explicitly confirm that the summary has been copied to the clipboard and is ready to paste into Discord (`Cmd+V` / `Ctrl+V`).
+- Display the generated summary in your response.
+- Explicitly confirm that the summary has been copied to the clipboard and is ready to paste (`Cmd+V` / `Ctrl+V`).
 
 ---
 
